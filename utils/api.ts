@@ -62,6 +62,13 @@ export type CartResponse = {
   };
 };
 
+const normalizeCartResponse = (payload: Partial<CartResponse>): CartResponse => ({
+  items: payload.items ?? [],
+  savedForLater: payload.savedForLater ?? [],
+  issues: payload.issues ?? [],
+  summary: payload.summary ?? { subtotal: 0, delivery: 0, total: 0, count: 0 },
+});
+
 export type WishlistItem = {
   _id: string;
   product: Product;
@@ -207,23 +214,23 @@ export const productApi = {
 };
 
 export const cartApi = {
-  get: () => apiRequest<CartResponse>('/cart', { auth: true }),
+  get: () => apiRequest<Partial<CartResponse>>('/cart', { auth: true }).then(normalizeCartResponse),
   add: (body: { productId: string; size: string; color?: string; quantity?: number }) =>
-    apiRequest<CartResponse>('/cart', { method: 'POST', body, auth: true }),
+    apiRequest<Partial<CartResponse>>('/cart', { method: 'POST', body, auth: true }).then(normalizeCartResponse),
   update: (itemId: string, quantity: number) =>
-    apiRequest<CartResponse>(`/cart/${itemId}`, {
+    apiRequest<Partial<CartResponse>>(`/cart/${itemId}`, {
       method: 'PUT',
       body: { quantity },
       auth: true,
-    }),
+    }).then(normalizeCartResponse),
   remove: (itemId: string) =>
-    apiRequest<CartResponse>(`/cart/${itemId}`, { method: 'DELETE', auth: true }),
-  clear: () => apiRequest<CartResponse>('/cart', { method: 'DELETE', auth: true }),
-  validate: () => apiRequest<CartResponse & { valid: boolean }>('/cart/validate', { method: 'POST', auth: true }),
-  acceptPriceChanges: () => apiRequest<CartResponse>('/cart/accept-price-changes', { method: 'POST', auth: true }),
-  saveForLater: (itemId: string) => apiRequest<CartResponse>(`/cart/${itemId}/save`, { method: 'POST', auth: true }),
-  moveToCart: (itemId: string) => apiRequest<CartResponse>(`/cart/saved/${itemId}/move-to-cart`, { method: 'POST', auth: true }),
-  removeSaved: (itemId: string) => apiRequest<CartResponse>(`/cart/saved/${itemId}`, { method: 'DELETE', auth: true }),
+    apiRequest<Partial<CartResponse>>(`/cart/${itemId}`, { method: 'DELETE', auth: true }).then(normalizeCartResponse),
+  clear: () => apiRequest<Partial<CartResponse>>('/cart', { method: 'DELETE', auth: true }).then(normalizeCartResponse),
+  validate: () => apiRequest<Partial<CartResponse> & { valid?: boolean }>('/cart/validate', { method: 'POST', auth: true }).then((payload) => ({ ...normalizeCartResponse(payload), valid: payload.valid ?? true })),
+  acceptPriceChanges: () => apiRequest<Partial<CartResponse>>('/cart/accept-price-changes', { method: 'POST', auth: true }).then(normalizeCartResponse),
+  saveForLater: (itemId: string) => apiRequest<Partial<CartResponse>>(`/cart/${itemId}/save`, { method: 'POST', auth: true }).then(normalizeCartResponse),
+  moveToCart: (itemId: string) => apiRequest<Partial<CartResponse>>(`/cart/saved/${itemId}/move-to-cart`, { method: 'POST', auth: true }).then(normalizeCartResponse),
+  removeSaved: (itemId: string) => apiRequest<Partial<CartResponse>>(`/cart/saved/${itemId}`, { method: 'DELETE', auth: true }).then(normalizeCartResponse),
 };
 
 export const wishlistApi = {
