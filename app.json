@@ -47,6 +47,7 @@
     },
     "extra": {
       "apiUrl": "https://mytra-clone.onrender.com/api",
+      "activityApiEnabled": false,
       "router": {},
       "eas": {
         "projectId": "cd9a2bee-53c2-4c08-8323-e737c39632fc"

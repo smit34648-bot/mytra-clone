@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/contex/AuthContext';
-import { activityApi, productApi, type Product, type ProductActivity } from '@/utils/api';
+import { ACTIVITY_API_ENABLED, activityApi, productApi, type Product, type ProductActivity } from '@/utils/api';
 import {
   clearLocalProductViews,
   getLocalProductViews,
@@ -47,7 +47,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const refreshActivity = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !ACTIVITY_API_ENABLED) {
       const local = await localViewsToActivity(await getLocalProductViews());
       setRecent(local);
       setContinueShopping(local);
@@ -71,7 +71,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
 
     const load = async () => {
       try {
-        if (isAuthenticated) {
+        if (isAuthenticated && ACTIVITY_API_ENABLED) {
           const localViews = await getLocalProductViews();
           const payload = localViews.length
             ? await activityApi.merge(localViews)
@@ -98,7 +98,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
   }, [applyPayload, isAuthenticated, isAuthLoading]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !ACTIVITY_API_ENABLED) return;
     // Keep device histories fresh without requiring a WebSocket service.
     const timer = setInterval(() => { void refreshActivity(); }, 5000);
     return () => clearInterval(timer);
@@ -111,7 +111,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
     setRecent((current) => [optimistic, ...current.filter((entry) => entry.product._id !== product._id)].slice(0, 20));
     setContinueShopping((current) => [optimistic, ...current.filter((entry) => entry.product._id !== product._id)].slice(0, 20));
 
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !ACTIVITY_API_ENABLED) return;
     try {
       applyPayload(await activityApi.view(product._id, viewedAt.toISOString()));
     } catch {

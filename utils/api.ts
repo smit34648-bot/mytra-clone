@@ -129,6 +129,10 @@ const defaultBaseUrl = () => {
 export const API_BASE_URL =
   (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? defaultBaseUrl();
 
+// Enable after the backend containing /api/activity has been deployed.
+export const ACTIVITY_API_ENABLED =
+  Constants.expoConfig?.extra?.activityApiEnabled === true;
+
 type RequestOptions = {
   method?: string;
   body?: unknown;
