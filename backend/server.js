@@ -6,12 +6,19 @@ const { router: productRoutes } = require("./routes/productRoutes");
 const { router: cartRoutes } = require("./routes/cartRoutes");
 const { router: wishlistRoutes } = require("./routes/wishlistRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const { router: activityRoutes } = require("./routes/activityRoutes");
 const Product = require("./models/Product");
 const seedProducts = require("./data/seedProducts");
+const cors = require("cors");
 
 dotenv.config();
 
 const app = express();
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || "*",
+  credentials: true,
+}));
+
 
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", process.env.CLIENT_ORIGIN || "*");
@@ -41,6 +48,12 @@ app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/activity", activityRoutes);
+
+// Keep API clients from receiving Express's HTML default 404 page.
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "API endpoint not found" });
+});
 
 const seedProductsIfNeeded = async () => {
   const count = await Product.countDocuments();

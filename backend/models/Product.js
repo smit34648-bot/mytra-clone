@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
     discount: { type: String, default: "" },
     description: { type: String, default: "" },
     sizes: [{ type: String, required: true }],
+    
     images: [{ type: String, required: true }],
     stock: { type: Number, default: 25, min: 0 },
     rating: { type: Number, default: 4.2, min: 0, max: 5 },
